@@ -17,6 +17,16 @@ import * as utils from '../lib/utils'
 
 const entities = new Entities()
 
+function isSafeExpression (code: string): boolean {
+  if (!code) {
+    return false
+  }
+  let temp = code.replace(/'[^'\\]*'/g, '')
+  temp = temp.replace(/"[^"\\]*"/g, '')
+  const safeCharsRegex = /^[0-9+\-*/%().\s]+$/
+  return safeCharsRegex.test(temp)
+}
+
 function favicon () {
   return utils.extractFilename(config.get('application.favicon'))
 }
@@ -57,6 +67,9 @@ export function getUserProfile () {
       try {
         if (!code) {
           throw new Error('Username is null')
+        }
+        if (!isSafeExpression(code)) {
+          throw new Error('Unsafe expression blocked')
         }
         username = eval(code) // eslint-disable-line no-eval
       } catch (err) {
